@@ -1,4 +1,4 @@
-# FastAPI AI News
+# FastAPI
 
 A FastAPI-based backend application built with Python, SQLAlchemy, PostgreSQL, Alembic, Pydantic, Ruff, and `uv`.
 
