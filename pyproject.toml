@@ -20,6 +20,7 @@ dev = [
 [tool.ruff]
 line-length = 88
 target-version = "py314"
+unsafe-fixes = true 
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -30,5 +31,6 @@ extend-immutable-calls = [
 ]
 
 [tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
+quote-style = "double"          
+indent-style = "space"          
+line-ending = "auto"

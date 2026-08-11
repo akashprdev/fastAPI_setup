@@ -25,14 +25,8 @@ class UserResponseSchema(BaseModel):
 
 
 class AuthResponseSchema(BaseModel):
-    message: str
-    data: UserResponseSchema
+    user: UserResponseSchema
     token: str
-
-
-class UsersListResponseSchema(BaseModel):
-    message: str
-    data: list[UserResponseSchema]
 
 
 class TokenSchema(BaseModel):
