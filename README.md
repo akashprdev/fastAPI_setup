@@ -1,268 +1,291 @@
-# FastAPI
+# FastAPI 
 
-A FastAPI-based backend application built with Python, SQLAlchemy, PostgreSQL, Alembic, Pydantic, Ruff, and `uv`.
+A scalable FastAPI project with PostgreSQL, Docker, Adminer, JWT authentication, SQLAlchemy, Pydantic, Ruff, and centralized application structure.
 
-## Tech Stack
+## Prerequisites
 
-* **Python** 3.14+
-* **FastAPI** — API framework
-* **SQLAlchemy** — ORM
-* **PostgreSQL** — Database
-* **Alembic** — Database migrations
-* **Pydantic** — Data validation and schemas
-* **PyJWT** — JWT authentication
-* **pwdlib + Argon2** — Password hashing
-* **Ruff** — Linting and formatting
-* **uv** — Python package and project management
-* **Just** — Project command runner
+Make sure you have the following installed:
+
+* Python 3.14+
+* Docker
+* Docker Compose
+* Just
 
 ## Project Setup
 
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone <your-repository-url>
 cd fastapi-ai-news
 ```
 
-### 2. Install `uv`
+### 2. Create environment file
 
-Follow the installation instructions from the official `uv` documentation:
-
-https://docs.astral.sh/uv/
-
-Verify:
-
-```bash
-uv --version
-```
-
-### 3. Install dependencies
-
-```bash
-uv sync
-```
-
-This will create the virtual environment and install the dependencies from `pyproject.toml`.
-
-### 4. Environment Variables
-
-Create a `.env` file in the project root.
-
-Example:
+Create a `.env` file in the project root:
 
 ```env
-DATABASE_URL=postgresql+psycopg://postgres:password@localhost:5432/fastapi_ai_news
+APP_NAME=FastAPI AI News
+APP_VERSION=1.0.0
+DEBUG=true
+
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=Akash123
+POSTGRES_DB=fastapi_ai_news
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+
 SECRET_KEY=your-secret-key
-ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+ALGORITHM=HS256
 ```
 
-Do not commit `.env` to Git.
+> Do not commit `.env` to Git. Add it to `.gitignore`.
 
-Add it to `.gitignore`:
+## Docker Setup
 
-```gitignore
-.env
-```
-
-## Running the Application
-
-### Using Just
-
-This project uses [`just`](https://github.com/casey/just) as a command runner.
-
-Install `just` on:
-
-#### macOS
+Start the complete development environment:
 
 ```bash
-brew install just
+just up
 ```
 
-#### Linux
+This starts:
+
+* FastAPI
+* PostgreSQL
+* Adminer
+
+### Build and start
+
+If you have changed the Dockerfile or dependencies:
 
 ```bash
-sudo apt install just
+just up-build
 ```
 
-Or:
+### Stop containers
 
 ```bash
-cargo install just
+just down
 ```
 
-#### Windows
-
-Using `winget`:
-
-```powershell
-winget install Casey.Just
-```
-
-Or using Chocolatey:
-
-```powershell
-choco install just
-```
-
-Verify:
+### Restart containers
 
 ```bash
-just --version
+just restart
 ```
 
-### Available Commands
-
-List all available commands:
+### Restart FastAPI only
 
 ```bash
-just
+just restart-api
 ```
 
-Start the development server:
+### Check running containers
 
 ```bash
-just dev
+just ps
 ```
 
-Run the production server:
+## Docker Logs
+
+Watch all service logs:
 
 ```bash
-just start
+just logs
 ```
 
-Run Ruff linting:
+Watch FastAPI logs:
 
 ```bash
-just lint
+just logs-api
 ```
 
-Automatically fix Ruff issues:
+Watch PostgreSQL logs:
 
 ```bash
-just lint-fix
+just logs-db
 ```
 
-Format the code:
+Watch Adminer logs:
 
 ```bash
-just format
+just logs-adminer
 ```
 
-Check formatting:
+Show the last 100 FastAPI logs and continue watching:
 
 ```bash
-just format-check
+just logs-api-tail
 ```
 
-Run all code quality checks:
+Press `Ctrl+C` to stop watching logs.
+
+## Docker Shell
+
+Open a shell inside the FastAPI container:
 
 ```bash
-just check
+just shell
 ```
 
-Run tests:
+Open a PostgreSQL shell:
 
 ```bash
-just test
+just db-shell
 ```
 
-## Database
-
-This project uses **Alembic** for database migrations.
-
-### Create a migration
+Open a shell using the FastAPI container directly:
 
 ```bash
-just db-migration "create users table"
+just exec-api
 ```
 
-Or directly:
+## Rebuild Docker
+
+Rebuild the Docker image:
 
 ```bash
-uv run alembic revision --autogenerate -m "create users table"
+just build
 ```
 
-### Apply migrations
+Rebuild without using Docker cache:
 
 ```bash
-just db-upgrade
+just build-no-cache
 ```
 
-Or:
+Rebuild and restart everything:
 
 ```bash
-uv run alembic upgrade head
+just rebuild
 ```
 
-### Roll back the last migration
+## Adminer
 
-```bash
-just db-downgrade
+Adminer is available at:
+
+```text
+http://localhost:8080
 ```
 
-Or:
+Use the following credentials:
 
-```bash
-uv run alembic downgrade -1
+| Field    | Value                        |
+| -------- | ---------------------------- |
+| System   | PostgreSQL                   |
+| Server   | `db`                         |
+| Username | Value of `POSTGRES_USER`     |
+| Password | Value of `POSTGRES_PASSWORD` |
+| Database | Value of `POSTGRES_DB`       |
+
+> When connecting from Adminer, use `db` as the server name, not `localhost`.
+
+## FastAPI
+
+The API is available at:
+
+```text
+http://localhost:8000
 ```
 
-## Code Quality
+Swagger documentation:
 
-Ruff is used for both linting and formatting.
-
-Run linting:
-
-```bash
-just lint
+```text
+http://localhost:8000/docs
 ```
 
-Automatically fix lint issues:
+ReDoc:
+
+```text
+http://localhost:8000/redoc
+```
+
+## Development
+
+The Docker development environment mounts the project directory into the container and uses FastAPI's development server with auto-reload.
+
+This means changes to Python files are automatically detected.
+
+```text
+Edit code
+   ↓
+Docker volume detects change
+   ↓
+FastAPI detects change
+   ↓
+Application reloads
+```
+
+You don't need to rebuild the Docker image for normal Python code changes.
+
+You only need to rebuild when changing dependencies, the Dockerfile, or other image-level configuration:
 
 ```bash
-just lint-fix
+just up-build
+```
+
+## Ruff
+
+Run Ruff:
+
+```bash
+ruff check .
+```
+
+Automatically fix linting issues:
+
+```bash
+ruff check . --fix
 ```
 
 Format the project:
 
 ```bash
-just format
+ruff format .
 ```
 
 Check formatting without modifying files:
 
 ```bash
-just format-check
+ruff format --check .
 ```
 
-Run all checks:
+## Useful Just Commands
+
+| Command               | Description                  |
+| --------------------- | ---------------------------- |
+| `just up`             | Start all services           |
+| `just up-build`       | Build and start all services |
+| `just down`           | Stop all services            |
+| `just restart`        | Restart all services         |
+| `just restart-api`    | Restart FastAPI              |
+| `just ps`             | Show running containers      |
+| `just logs`           | Watch all logs               |
+| `just logs-api`       | Watch FastAPI logs           |
+| `just logs-db`        | Watch PostgreSQL logs        |
+| `just logs-adminer`   | Watch Adminer logs           |
+| `just logs-api-tail`  | Watch last 100 FastAPI logs  |
+| `just shell`          | Open FastAPI container shell |
+| `just db-shell`       | Open PostgreSQL shell        |
+| `just build`          | Build Docker images          |
+| `just build-no-cache` | Build without cache          |
+| `just rebuild`        | Rebuild and restart          |
+| `just clean`          | Stop and remove containers   |
+| `just reset`          | Reset Docker environment     |
+
+## ⚠️ Database Reset
+
+The following command deletes the PostgreSQL Docker volume:
 
 ```bash
-just check
+just reset
 ```
 
-## API Documentation
+This means **all local PostgreSQL data will be deleted**.
 
-Once the development server is running:
-
-```bash
-just dev
-```
-
-FastAPI provides interactive API documentation.
-
-### Swagger UI
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-### ReDoc
-
-```text
-http://127.0.0.1:8000/redoc
-```
+Use it only when you intentionally want a fresh database.
 
 ## Project Structure
 
@@ -270,63 +293,23 @@ http://127.0.0.1:8000/redoc
 fastapi-ai-news/
 ├── app/
 │   ├── core/
+│   │   ├── config.py
+│   │   ├── jwt.py
+│   │   └── logging.py
+│   ├── db/
 │   ├── models/
-│   ├── routers/
+│   ├── router/
+│   │   └── v1/
 │   ├── schemas/
 │   ├── services/
 │   └── main.py
-├── migrations/
 ├── tests/
 ├── .env
+├── .dockerignore
 ├── .gitignore
-├── justfile
+├── compose.yaml
+├── Dockerfile
+├── Justfile
 ├── pyproject.toml
-├── README.md
-└── uv.lock
-```
-
-## Development Workflow
-
-After making changes, run:
-
-```bash
-just check
-```
-
-Then run the tests:
-
-```bash
-just test
-```
-
-For normal development:
-
-```bash
-just dev
-```
-
-For database changes:
-
-```bash
-just db-migration "describe your change"
-just db-upgrade
-```
-
-## Cross-Platform Development
-
-The project commands are designed to work across:
-
-* Windows
-* Linux
-* macOS
-
-The recommended workflow is to use `just` rather than platform-specific shell commands.
-
-For example:
-
-```bash
-just dev
-just lint
-just format
-just test
+└── README.md
 ```

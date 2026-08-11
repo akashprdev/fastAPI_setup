@@ -36,6 +36,42 @@ check:
 test:
     uv run pytest
 
+# Start all services
+up:
+    docker compose up -d
+
+# Start all services and rebuild
+up-build:
+    docker compose up -d --build
+
+# Stop all services
+down:
+    docker compose down
+
+# Stop all services and remove volumes
+down-volumes:
+    docker compose down -v
+
+# Restart all services
+restart:
+    docker compose restart
+
+# Restart FastAPI
+restart-api:
+    docker compose restart api
+
+# Build Docker images
+build:
+    docker compose build
+
+# Show FastAPI logs
+logs:
+    docker compose logs -f api
+
+# Remove stopped containers, networks, images and cache
+clean:
+    docker compose down --remove-orphans
+
 db-upgrade:
     uv run alembic upgrade head
 
@@ -44,3 +80,4 @@ db-migration message:
 
 db-downgrade:
     uv run alembic downgrade -1
+

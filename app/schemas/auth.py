@@ -26,7 +26,7 @@ class UserResponseSchema(BaseModel):
 
 class AuthResponseSchema(BaseModel):
     user: UserResponseSchema
-    token: str
+    token: str | None = None
 
 
 class TokenSchema(BaseModel):

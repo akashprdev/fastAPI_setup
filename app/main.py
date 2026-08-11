@@ -2,10 +2,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from sqlalchemy import text
+import structlog
 
 from app.core.config import settings
+from app.core.logging import setup_logging
 from app.db.session import engine
 from app.router.v1.router import router
+
+setup_logging()
+logger = structlog.get_logger()
 
 
 @asynccontextmanager
@@ -14,16 +19,16 @@ async def lifespan(app: FastAPI):
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
-        print("Database connection successful!")
+        logger.info("database_connection_successful")
 
         # Create database tables if they do not exist
         from app.db.base import Base
         from app.models.user import User  # noqa
 
         Base.metadata.create_all(bind=engine)
-        print("Database tables created successfully!")
+        logger.info("database_tables_created_successfully")
     except Exception as e:
-        print(f"Database connection/initialization failed: {e}")
+        logger.error(f"database_connection/initialization_failed: {e}")
     yield
 
 
